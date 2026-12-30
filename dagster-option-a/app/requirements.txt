@@ -1,0 +1,15 @@
+# Pin every dagster-* package to the same release line.
+# Core packages are 1.x, libraries are 0.(x+16) (1.13.31 <-> 0.29.31).
+dagster==1.13.31
+dagster-webserver==1.13.31
+dagster-postgres==0.29.31
+dagster-gcp==0.29.31
+# Community-supported Cloud Run run launcher. Pinned; read its source before upgrading.
+dagster-contrib-gcp==0.0.10
+
+# NASA POWER pipeline (power_pipeline/). google-cloud-bigquery comes with dagster-gcp.
+xarray==2026.9.0
+netCDF4==1.7.5.1.post1
+boto3==1.44.16
+pyarrow==26.0.1
+pandas==2.3.3

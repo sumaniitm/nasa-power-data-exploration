@@ -1,0 +1,77 @@
+# Dagster instance config shared by webserver, daemon and run workers.
+# Every environment-specific value comes from env vars set by Terraform.
+
+storage:
+  postgres:
+    postgres_db:
+      # Cloud SQL Auth Proxy started by docker-entrypoint.sh in the same container.
+      # The proxy -> Cloud SQL hop is IAM-authorized and TLS 1.3; this hop is loopback.
+      hostname: 127.0.0.1
+      port: 5432
+      username:
+        env: DAGSTER_PG_USER
+      password:
+        env: DAGSTER_PG_PASSWORD
+      db_name:
+        env: DAGSTER_PG_DB
+      params:
+        sslmode: disable
+
+# The daemon dequeues and launches runs. The webserver only enqueues them,
+# so it never needs permission to execute Cloud Run jobs.
+run_coordinator:
+  module: dagster._core.run_coordinator
+  class: QueuedRunCoordinator
+  config:
+    max_concurrent_runs: 5 # cost guardrail for big backfills
+
+run_launcher:
+  module: dagster_contrib_gcp.cloud_run.run_launcher
+  class: CloudRunRunLauncher
+  config:
+    project:
+      env: GOOGLE_CLOUD_PROJECT
+    region:
+      env: GOOGLE_CLOUD_REGION
+    # code location name -> Cloud Run job name (Terraform output run_worker_job_name).
+    # Use a literal: the launcher does not resolve env vars here.
+    job_name_by_code_location:
+      dagster_explore: dagster-run-worker
+      power: dagster-run-worker-power # 2 vCPU / 4 GiB, own service account
+    run_timeout: 3600 # seconds; keep equal to run_worker_timeout_seconds
+    run_job_retry:
+      wait: 10
+      timeout: 300 # the Cloud Run Admin API run quota is low; retry on 429
+
+# The daemon polls Cloud Run execution status and fails runs whose worker died.
+run_monitoring:
+  enabled: true
+  start_timeout_seconds: 300 # cold start: image pull + proxy + code load
+  poll_interval_seconds: 60
+
+run_retries:
+  enabled: true
+  max_retries: 0 # opt in per job with the dagster/max_retries tag
+
+compute_logs:
+  module: dagster_gcp.gcs.compute_log_manager
+  class: GCSComputeLogManager
+  config:
+    bucket:
+      env: DAGSTER_COMPUTE_LOG_BUCKET
+    prefix: compute-logs
+    local_dir: /tmp/dagster-compute-logs
+    upload_interval: 30
+
+# Purge old schedule/sensor ticks so instance tables don't grow forever.
+retention:
+  schedule:
+    purge_after_days: 30
+  sensor:
+    purge_after_days:
+      skipped: 7
+      failure: 30
+      success: 30
+
+telemetry:
+  enabled: false

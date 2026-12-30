@@ -1,0 +1,32 @@
+#cloud-config
+# Container-Optimized OS: /etc is rebuilt on every boot and cloud-init re-applies this.
+# Executables are bare names: systemd resolves them on its own search path, and
+# COS does not ship coreutils under /usr/bin (e.g. there is no /usr/bin/mkdir).
+
+write_files:
+  - path: /etc/systemd/system/dagster-daemon.service
+    permissions: "0644"
+    owner: root
+    content: |
+      [Unit]
+      Description=Dagster daemon (schedules, sensors, run queue)
+      Wants=network-online.target gcr-online.target docker.service
+      After=network-online.target gcr-online.target docker.service
+
+      [Service]
+      Environment=HOME=/home/dagster-svc
+      ExecStartPre=mkdir -p /home/dagster-svc
+      ExecStartPre=docker-credential-gcr configure-docker --registries=${registry}
+      ExecStartPre=-docker rm -f dagster-daemon
+      ExecStartPre=docker pull ${image}
+      ExecStart=docker run --rm --name dagster-daemon --network host ${env_flags} ${image} dagster-daemon run -w /opt/dagster/app/workspace.yaml
+      ExecStop=docker stop -t 30 dagster-daemon
+      Restart=always
+      RestartSec=15
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable --now dagster-daemon.service

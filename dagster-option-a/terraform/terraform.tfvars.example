@@ -1,0 +1,25 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+
+project_id = "dagster-explore-dev"
+region     = "us-central1"
+zone       = "us-central1-a"
+
+iap_members = [
+  "user:you@example.com",
+]
+
+# Phase 1: leave empty. Phase 2: paste the line printed by scripts/build_and_push.sh
+dagster_image = ""
+# dagster_image = "us-central1-docker.pkg.dev/dagster-explore-dev/dagster/dagster-explore@sha256:..."
+
+# India Weather Explorer web app: leave empty until its first image is built (phase 1)
+# viz_image = "us-central1-docker.pkg.dev/dagster-explore-dev/dagster/power-viz@sha256:..."
+
+# Optional budget (currency must match the billing account)
+# billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
+# budget_amount      = 50
+# budget_currency    = "USD"
+
+# Teardown only:
+# deletion_protection   = false
+# force_destroy_buckets = true

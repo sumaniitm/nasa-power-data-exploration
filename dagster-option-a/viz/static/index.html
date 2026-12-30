@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>India Weather Explorer</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>India Weather Explorer</h1>
+      <p id="period" class="period" aria-live="polite">Loading…</p>
+    </div>
+    <div class="controls">
+      <label class="select-label" for="region-select">Region</label>
+      <select id="region-select" class="select">
+        <option value="">All India</option>
+        <option value="north">North</option>
+        <option value="south">South</option>
+        <option value="east">East</option>
+        <option value="west">West</option>
+        <option value="central">Central</option>
+      </select>
+      <label class="select-label" for="state-select">State</label>
+      <select id="state-select" class="select select-state">
+        <option value="">All states</option>
+      </select>
+      <fieldset class="segmented" aria-label="Weather metric">
+        <legend class="visually-hidden">Weather metric</legend>
+        <input type="radio" id="m-temperature" name="metric" value="temperature" checked>
+        <label for="m-temperature">Temperature</label>
+        <input type="radio" id="m-precipitation" name="metric" value="precipitation">
+        <label for="m-precipitation">Precipitation</label>
+      </fieldset>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="map-wrap" aria-label="Map of India by region and state">
+      <div id="map"></div>
+      <div id="tooltip" class="tooltip" role="status" hidden></div>
+      <div id="map-status" class="map-status">Loading map…</div>
+    </section>
+
+    <aside class="panel">
+      <nav id="breadcrumb" class="breadcrumb" aria-label="Selection"></nav>
+      <section id="summary" class="summary" aria-live="polite"></section>
+      <div id="legend" class="legend" aria-hidden="true"></div>
+      <table id="values" class="values">
+        <caption id="values-caption" class="visually-hidden">Values by region</caption>
+        <thead>
+          <tr><th scope="col">Area</th><th scope="col" id="value-head" class="num">Value</th><th scope="col" class="num">Days</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="metric-note" class="note"></p>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    Data: <a href="https://power.larc.nasa.gov/" rel="noopener">NASA POWER</a> (MERRA-2, GEOS-IT), CC BY 4.0, via the Registry of Open Data on AWS.
+    Boundaries: <a href="https://www.geoboundaries.org/" rel="noopener">geoBoundaries</a> gbOpen, as published there; they may differ from official Survey of India boundaries.
+    Values are area-weighted means over ~55 km grid cells; small states and UTs (≈) rest on only a few cells. "Normal" is the 2010–2020 average for the same calendar month.
+  </footer>
+</body>
+</html>

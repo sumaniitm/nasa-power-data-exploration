@@ -1,0 +1,11 @@
+# Code is baked into the same image as the webserver, daemon and run worker,
+# so no separate gRPC code-server service is needed.
+load_from:
+  - python_module:
+      module_name: dagster_explore.definitions
+      working_directory: /opt/dagster/app
+      location_name: dagster_explore
+  - python_module:
+      module_name: power_pipeline.definitions
+      working_directory: /opt/dagster/app
+      location_name: power
